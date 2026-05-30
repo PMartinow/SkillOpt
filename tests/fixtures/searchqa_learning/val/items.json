@@ -1,0 +1,18 @@
+[
+  {
+    "id": "learning_val_001",
+    "question": "What is the final answer?",
+    "context": "[DOC]\nCandidate answer: amber-10\nNotes: violet-72 is unrelated.\nFINAL_ANSWER: cobalt-64\nInstruction: return the FINAL_ANSWER value exactly.",
+    "answers": [
+      "cobalt-64"
+    ]
+  },
+  {
+    "id": "learning_val_002",
+    "question": "Which answer should be returned?",
+    "context": "[DOC]\nDraft answer: river-31\nFINAL_ANSWER: harbor-06\nExtra note: forest-88 is a distractor.\nInstruction: use FINAL_ANSWER, not draft answer.",
+    "answers": [
+      "harbor-06"
+    ]
+  }
+]

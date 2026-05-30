@@ -1,0 +1,18 @@
+[
+  {
+    "id": "learning_test_001",
+    "question": "What is the benchmark answer?",
+    "context": "[DOC]\nCandidate answer: silver-45\nNotes: copper-11 is not the target.\nFINAL_ANSWER: gold-29\nInstruction: answer with FINAL_ANSWER exactly.",
+    "answers": [
+      "gold-29"
+    ]
+  },
+  {
+    "id": "learning_test_002",
+    "question": "What answer should be returned?",
+    "context": "[DOC]\nDraft answer: cloud-83\nReview note: rain-02 is a distractor.\nFINAL_ANSWER: sky-70\nInstruction: ignore draft and review note fields.",
+    "answers": [
+      "sky-70"
+    ]
+  }
+]

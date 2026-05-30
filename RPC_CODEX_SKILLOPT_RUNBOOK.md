@@ -5,6 +5,8 @@
 - Path: `/home/ops/dev/skillopt`
 - Branch: `rpc-codex-subscription-skillopt`
 - Adapter commit: `8922e7d Add Codex CLI chat optimizer backend`
+- Disposable workspace commit: `dc04e2b Add disposable Codex rollout workspace`
+- Smoke checkpoint tag: `rpc-codex-skillopt-e2e-smoke`
 
 ## Purpose
 
@@ -88,6 +90,40 @@ The disposable rollout workspace reduces the blast radius of this host
 limitation, but it does not fix Codex sandboxing. The optimizer backend
 `codex_chat` works with `CODEX_SANDBOX_MODE=read-only` because it does not run
 shell commands.
+
+## Recovery and debugging
+
+If a `codex_exec` rollout fails, first inspect the SkillOpt output files:
+
+```bash
+find outputs/<run-name> -name 'codex_raw.txt' -o -name 'codex_trace_summary.txt'
+```
+
+To keep the disposable rollout workspace for one debug run:
+
+```bash
+python scripts/train.py \
+  --config configs/searchqa/default.yaml \
+  --split_dir tests/fixtures/searchqa_smoke \
+  --optimizer_backend codex_chat \
+  --target_backend codex_exec \
+  --backend codex_exec \
+  --codex_exec_path "$(command -v codex)" \
+  --codex_exec_sandbox danger-full-access \
+  --codex_exec_keep_workdir true \
+  --num_epochs 1 \
+  --train_size 1 \
+  --batch_size 1 \
+  --workers 1 \
+  --max_api_workers 1 \
+  --out_root outputs/rpc_codex_debug_keep_workdir
+```
+
+Then read `codex_disposable_workdir.txt` under the failed prediction's
+`codex_exec` directory and inspect that retained `/tmp/skillopt-codex-run-*`
+path. It should contain only `task.md`, `codex_last_message.txt`, and the
+dynamic `skillopt-target` skill unless the benchmark intentionally copied
+attachments. Delete retained debug directories after inspection.
 
 ## Safety rule
 
