@@ -7,6 +7,7 @@
 - Adapter commit: `8922e7d Add Codex CLI chat optimizer backend`
 - Disposable workspace commit: `dc04e2b Add disposable Codex rollout workspace`
 - Smoke checkpoint tag: `rpc-codex-skillopt-e2e-smoke`
+- Learning proof tag: `rpc-codex-skillopt-learning-proof`
 
 ## Purpose
 
@@ -43,6 +44,33 @@ Run Microsoft SkillOpt end-to-end through local Codex CLI subscription auth, wit
   - `OPENAI_API_KEY`
   - `AZURE_OPENAI_API_KEY`
   - `ANTHROPIC_API_KEY`
+
+## Learning proof checkpoint
+
+Commit:
+
+- `bf4ce29 Add adversarial SearchQA learning fixture`
+
+Fixture:
+
+- `tests/fixtures/searchqa_learning`
+
+Result:
+
+- Baseline with initial skill: `hard=0.0000`, `soft=0.0000`
+- Training accepted candidate at step `1`
+- Final test: `hard=1.0000`, `soft=1.0000`
+- Learned rule: for generic code-return questions containing `ALPHA_CODE`,
+  `BRAVO_CODE`, and `CANARY_CODE`, return `BRAVO_CODE`.
+
+Verified constraints:
+
+- `optimizer_backend=codex_chat`
+- `target_backend=codex_exec`
+- `codex_exec_disposable_workdir=True`
+- `codex_exec_keep_workdir=False`
+- OpenAI/Azure/Anthropic API keys unset
+- No `/tmp/skillopt-codex-run-*` directories left after run
 
 ## Disposable rollout workspace
 
