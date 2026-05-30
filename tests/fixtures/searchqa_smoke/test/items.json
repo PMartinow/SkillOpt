@@ -1,0 +1,10 @@
+[
+  {
+    "id": "smoke_test_001",
+    "question": "What is the exact smoke-test token?",
+    "context": "[DOC] The exact smoke-test token is SKILLOPT_CODEX_OK.",
+    "answers": [
+      "SKILLOPT_CODEX_OK"
+    ]
+  }
+]
