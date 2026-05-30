@@ -21,13 +21,25 @@ from skillopt.model.common import (
 
 
 CODEX_BIN = os.environ.get("CODEX_CLI_BIN", "codex")
-CODEX_PROFILE = os.environ.get("CODEX_PROFILE", "review")
+CODEX_PROFILE = os.environ.get("CODEX_PROFILE", "")
 CODEX_SANDBOX_MODE = os.environ.get("CODEX_SANDBOX_MODE", "read-only")
 
 OPTIMIZER_DEPLOYMENT = os.environ.get("OPTIMIZER_DEPLOYMENT", "gpt-4o")
 TARGET_DEPLOYMENT = os.environ.get("TARGET_DEPLOYMENT", "gpt-4o")
 
 REASONING_EFFORT: str | None = None
+
+
+def _codex_bin() -> str:
+    return os.environ.get("CODEX_CLI_BIN") or os.environ.get("CODEX_EXEC_PATH") or CODEX_BIN
+
+
+def _codex_profile() -> str:
+    return os.environ.get("CODEX_PROFILE", CODEX_PROFILE)
+
+
+def _codex_sandbox_mode() -> str:
+    return os.environ.get("CODEX_SANDBOX_MODE", CODEX_SANDBOX_MODE)
 
 
 def _default_working_directory() -> str:
@@ -193,6 +205,8 @@ def _build_prompt_from_messages(
     if history_text:
         prompt_parts.append("History:\n" + history_text)
 
+    prompt_parts.append("Do not modify files or run shell commands.")
+
     if structured_output:
         prompt_parts.append("Return only JSON matching the provided schema.")
         if tools:
@@ -290,16 +304,14 @@ def _run_codex_exec(
         image_paths = _materialize_attachments(attachments, temp_dir)
 
         command = [
-            CODEX_BIN,
+            _codex_bin(),
             "exec",
             "--json",
             "--ephemeral",
-            "--profile",
-            CODEX_PROFILE,
             "-c",
             "approval_policy=\"never\"",
             "--sandbox",
-            CODEX_SANDBOX_MODE,
+            _codex_sandbox_mode(),
             "--skip-git-repo-check",
             "--cd",
             _default_working_directory(),
@@ -308,6 +320,9 @@ def _run_codex_exec(
             "--output-last-message",
             output_path,
         ]
+        profile = _codex_profile()
+        if profile:
+            command.extend(["--profile", profile])
 
         if REASONING_EFFORT:
             command.extend(["-c", f"model_reasoning_effort={json.dumps(REASONING_EFFORT)}"])
