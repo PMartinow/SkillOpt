@@ -19,6 +19,9 @@ model:
   codex_exec_network_access: false
   codex_exec_web_search: false
   codex_exec_approval_policy: never
+  codex_exec_disposable_workdir: true
+  codex_exec_keep_workdir: false
+  codex_exec_workdir_root: /tmp
   claude_code_exec_path: claude
   claude_code_exec_profile: ""
   claude_code_exec_use_sdk: auto

@@ -620,6 +620,9 @@ class ReflACTTrainer:
             network_access=cfg.get("codex_exec_network_access", False),
             web_search=cfg.get("codex_exec_web_search", False),
             approval_policy=cfg.get("codex_exec_approval_policy", "never"),
+            disposable_workdir=cfg.get("codex_exec_disposable_workdir", True),
+            keep_workdir=cfg.get("codex_exec_keep_workdir", False),
+            workdir_root=cfg.get("codex_exec_workdir_root", "/tmp"),
         )
         configure_claude_code_exec(
             path=cfg.get("claude_code_exec_path", "claude"),

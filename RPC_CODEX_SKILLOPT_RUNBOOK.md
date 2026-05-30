@@ -17,8 +17,8 @@ Run Microsoft SkillOpt end-to-end through local Codex CLI subscription auth, wit
 
 ## Verified smoke result
 
-- Split: `/tmp/skillopt_searchqa_smoke_split`
-- Output: `outputs/rpc_codex_train_smoke`
+- Split: `tests/fixtures/searchqa_smoke`
+- Output: `outputs/rpc_codex_train_smoke_fixture`
 - Steps: `1`
 - `test_hard`: `1.0000`
 - `test_soft`: `1.0000`
@@ -26,6 +26,20 @@ Run Microsoft SkillOpt end-to-end through local Codex CLI subscription auth, wit
   - `OPENAI_API_KEY`
   - `AZURE_OPENAI_API_KEY`
   - `ANTHROPIC_API_KEY`
+
+## Disposable rollout workspace
+
+`codex_exec` uses a disposable rollout workspace by default:
+
+- `codex_exec_disposable_workdir: true`
+- `codex_exec_keep_workdir: false`
+- `codex_exec_workdir_root: /tmp`
+
+Each target rollout copies the prepared task workspace into
+`/tmp/skillopt-codex-run-*`, runs `codex exec` there, syncs results back to
+the SkillOpt output workspace, and deletes the temporary directory. For
+debugging, pass `--codex_exec_keep_workdir true`; the original output workdir
+will contain `codex_disposable_workdir.txt` with the retained temp path.
 
 ## Smoke command
 
@@ -42,7 +56,7 @@ export CODEX_APPROVAL_POLICY=never
 
 python scripts/train.py \
   --config configs/searchqa/default.yaml \
-  --split_dir /tmp/skillopt_searchqa_smoke_split \
+  --split_dir tests/fixtures/searchqa_smoke \
   --optimizer_backend codex_chat \
   --target_backend codex_exec \
   --backend codex_exec \
@@ -53,7 +67,7 @@ python scripts/train.py \
   --batch_size 1 \
   --workers 1 \
   --max_api_workers 1 \
-  --out_root outputs/rpc_codex_train_smoke
+  --out_root outputs/rpc_codex_train_smoke_fixture
 ```
 
 ## Known caveat
@@ -70,8 +84,14 @@ because stricter Codex sandbox modes fail with:
 bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
 ```
 
-The optimizer backend `codex_chat` works with `CODEX_SANDBOX_MODE=read-only` because it does not run shell commands.
+The disposable rollout workspace reduces the blast radius of this host
+limitation, but it does not fix Codex sandboxing. The optimizer backend
+`codex_chat` works with `CODEX_SANDBOX_MODE=read-only` because it does not run
+shell commands.
 
 ## Safety rule
 
-Do not run larger training on real repositories while target rollout requires `danger-full-access`, unless the run happens in a disposable worktree/container/VM.
+Do not run larger training on real repositories while target rollout requires
+`danger-full-access`, unless the run happens in a disposable worktree/container/VM
+or this disposable rollout workspace is sufficient for the task's data-access
+requirements.

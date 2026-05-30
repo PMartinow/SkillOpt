@@ -24,6 +24,9 @@ CODEX_EXEC_USE_SDK = os.environ.get("CODEX_EXEC_USE_SDK", "auto")
 CODEX_EXEC_NETWORK_ACCESS = _parse_bool(os.environ.get("CODEX_EXEC_NETWORK_ACCESS"), False)
 CODEX_EXEC_WEB_SEARCH = _parse_bool(os.environ.get("CODEX_EXEC_WEB_SEARCH"), False)
 CODEX_EXEC_APPROVAL_POLICY = os.environ.get("CODEX_EXEC_APPROVAL_POLICY", "never")
+CODEX_EXEC_DISPOSABLE_WORKDIR = _parse_bool(os.environ.get("CODEX_EXEC_DISPOSABLE_WORKDIR"), True)
+CODEX_EXEC_KEEP_WORKDIR = _parse_bool(os.environ.get("CODEX_EXEC_KEEP_WORKDIR"), False)
+CODEX_EXEC_WORKDIR_ROOT = os.environ.get("CODEX_EXEC_WORKDIR_ROOT", "/tmp")
 CLAUDE_CODE_EXEC_PATH = os.environ.get("CLAUDE_CODE_EXEC_PATH", "claude")
 CLAUDE_CODE_EXEC_PROFILE = os.environ.get("CLAUDE_CODE_EXEC_PROFILE", "")
 CLAUDE_CODE_EXEC_USE_SDK = os.environ.get("CLAUDE_CODE_EXEC_USE_SDK", "auto")
@@ -99,8 +102,12 @@ def configure_codex_exec(
     network_access: bool | None = None,
     web_search: bool | None = None,
     approval_policy: str | None = None,
+    disposable_workdir: bool | None = None,
+    keep_workdir: bool | None = None,
+    workdir_root: str | None = None,
 ) -> None:
     global CODEX_EXEC_PATH, CODEX_EXEC_SANDBOX, CODEX_EXEC_PROFILE, CODEX_EXEC_FULL_AUTO, CODEX_EXEC_REASONING_EFFORT, CODEX_EXEC_USE_SDK, CODEX_EXEC_NETWORK_ACCESS, CODEX_EXEC_WEB_SEARCH, CODEX_EXEC_APPROVAL_POLICY
+    global CODEX_EXEC_DISPOSABLE_WORKDIR, CODEX_EXEC_KEEP_WORKDIR, CODEX_EXEC_WORKDIR_ROOT
     if path is not None:
         CODEX_EXEC_PATH = str(path).strip() or "codex"
         os.environ["CODEX_EXEC_PATH"] = CODEX_EXEC_PATH
@@ -128,6 +135,17 @@ def configure_codex_exec(
     if approval_policy is not None:
         CODEX_EXEC_APPROVAL_POLICY = str(approval_policy).strip() or "never"
         os.environ["CODEX_EXEC_APPROVAL_POLICY"] = CODEX_EXEC_APPROVAL_POLICY
+    if disposable_workdir is not None:
+        CODEX_EXEC_DISPOSABLE_WORKDIR = bool(disposable_workdir)
+        os.environ["CODEX_EXEC_DISPOSABLE_WORKDIR"] = (
+            "true" if CODEX_EXEC_DISPOSABLE_WORKDIR else "false"
+        )
+    if keep_workdir is not None:
+        CODEX_EXEC_KEEP_WORKDIR = bool(keep_workdir)
+        os.environ["CODEX_EXEC_KEEP_WORKDIR"] = "true" if CODEX_EXEC_KEEP_WORKDIR else "false"
+    if workdir_root is not None:
+        CODEX_EXEC_WORKDIR_ROOT = str(workdir_root).strip() or "/tmp"
+        os.environ["CODEX_EXEC_WORKDIR_ROOT"] = CODEX_EXEC_WORKDIR_ROOT
 
 
 def get_codex_exec_config() -> dict[str, str | bool | int]:
@@ -141,6 +159,9 @@ def get_codex_exec_config() -> dict[str, str | bool | int]:
         "network_access": CODEX_EXEC_NETWORK_ACCESS,
         "web_search": CODEX_EXEC_WEB_SEARCH,
         "approval_policy": CODEX_EXEC_APPROVAL_POLICY,
+        "disposable_workdir": CODEX_EXEC_DISPOSABLE_WORKDIR,
+        "keep_workdir": CODEX_EXEC_KEEP_WORKDIR,
+        "workdir_root": CODEX_EXEC_WORKDIR_ROOT,
         "empty_response_retries": EXEC_EMPTY_RESPONSE_RETRIES,
     }
 

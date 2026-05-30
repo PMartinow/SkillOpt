@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
 import traceback
 from typing import Any
@@ -259,6 +260,40 @@ def _persist_codex_artifacts(work_dir: str, raw: str, response: str) -> None:
         prefix="codex",
         summary_builder=_build_codex_trace_summary,
     )
+
+
+def _prepare_disposable_workdir(source_work_dir: str, config: dict[str, Any]) -> str:
+    root = os.path.abspath(str(config.get("workdir_root") or "/tmp"))
+    os.makedirs(root, exist_ok=True)
+    temp_dir = tempfile.mkdtemp(prefix="skillopt-codex-run-", dir=root)
+    shutil.copytree(source_work_dir, temp_dir, dirs_exist_ok=True, symlinks=False)
+    return temp_dir
+
+
+def _sync_disposable_workdir_back(disposable_work_dir: str, original_work_dir: str) -> None:
+    if not os.path.isdir(disposable_work_dir):
+        return
+    os.makedirs(original_work_dir, exist_ok=True)
+    for name in os.listdir(disposable_work_dir):
+        src = os.path.join(disposable_work_dir, name)
+        dst = os.path.join(original_work_dir, name)
+        if os.path.islink(src):
+            continue
+        if os.path.isdir(src) and not os.path.islink(src):
+            if os.path.exists(dst) and not os.path.isdir(dst):
+                os.remove(dst)
+            shutil.copytree(src, dst, dirs_exist_ok=True, symlinks=False)
+        else:
+            if os.path.lexists(dst):
+                os.remove(dst)
+            shutil.copy2(src, dst, follow_symlinks=False)
+
+
+def _write_disposable_workdir_marker(original_work_dir: str, disposable_work_dir: str) -> None:
+    os.makedirs(original_work_dir, exist_ok=True)
+    marker_path = os.path.join(original_work_dir, "codex_disposable_workdir.txt")
+    with open(marker_path, "w", encoding="utf-8") as f:
+        f.write(disposable_work_dir + "\n")
 
 
 def _persist_claude_artifacts(work_dir: str, raw: str, response: str) -> None:
@@ -876,6 +911,7 @@ def _run_codex_cli_exec(
     data_dirs: list[str] | None = None,
     sandbox: str | None = None,
     full_auto: bool | None = None,
+    artifact_work_dir: str | None = None,
 ) -> tuple[str, str]:
     config = get_codex_exec_config()
     last_message_path = os.path.join(work_dir, "codex_last_message.txt")
@@ -922,7 +958,7 @@ def _run_codex_cli_exec(
         raw = stdout
         if stderr:
             raw = f"{raw}\n[stderr]\n{stderr}" if raw else stderr
-        _persist_codex_artifacts(work_dir, raw, "")
+        _persist_codex_artifacts(artifact_work_dir or work_dir, raw, "")
         raise
     try:
         from skillopt.model import azure_openai as _openai
@@ -939,7 +975,7 @@ def _run_codex_cli_exec(
     if stderr:
         raw = f"{raw}\n[stderr]\n{stderr}" if raw else stderr
     if proc.returncode != 0:
-        _persist_codex_artifacts(work_dir, raw, last_message)
+        _persist_codex_artifacts(artifact_work_dir or work_dir, raw, last_message)
         detail = (stderr or stdout).strip()
         raise RuntimeError(
             f"codex exec failed with exit code {proc.returncode}: {detail[:4000]}"
@@ -961,59 +997,73 @@ def run_codex_exec(
     config = get_codex_exec_config()
     mode = _sdk_mode(config.get("use_sdk"))
     retries = int(config.get("empty_response_retries", 0) or 0)
+    original_work_dir = work_dir
+    disposable_work_dir = ""
+    if config.get("disposable_workdir"):
+        disposable_work_dir = _prepare_disposable_workdir(original_work_dir, config)
+        work_dir = disposable_work_dir
     last_response = ""
     all_raw: list[str] = []
 
-    for attempt in range(retries + 1):
-        attempt_prompt = _retry_prompt(prompt, attempt)
-        if mode != "cli":
-            try:
-                response, raw = _run_codex_sdk_exec(
+    try:
+        for attempt in range(retries + 1):
+            attempt_prompt = _retry_prompt(prompt, attempt)
+            if mode != "cli":
+                try:
+                    response, raw = _run_codex_sdk_exec(
+                        work_dir=work_dir,
+                        prompt=attempt_prompt,
+                        model=model,
+                        timeout=timeout,
+                        images=images,
+                        data_dirs=data_dirs,
+                    )
+                    all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
+                    if response.strip():
+                        combined = "\n\n".join(all_raw)
+                        _persist_codex_artifacts(original_work_dir, combined, response)
+                        return response, combined
+                except (ImportError, ModuleNotFoundError) as exc:
+                    raw = _raw_exception("codex_sdk", exc)
+                    all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
+                    if mode == "sdk":
+                        _persist_codex_artifacts(original_work_dir, "\n\n".join(all_raw), "")
+                        raise
+                except Exception as exc:  # noqa: BLE001
+                    raw = _raw_exception("codex_sdk", exc)
+                    all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
+                    if mode == "sdk" and attempt >= retries:
+                        _persist_codex_artifacts(original_work_dir, "\n\n".join(all_raw), "")
+                        raise
+            if mode != "sdk":
+                response, raw = _run_codex_cli_exec(
                     work_dir=work_dir,
                     prompt=attempt_prompt,
                     model=model,
                     timeout=timeout,
                     images=images,
                     data_dirs=data_dirs,
+                    sandbox=sandbox,
+                    full_auto=full_auto,
+                    artifact_work_dir=original_work_dir,
                 )
-                all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
+                all_raw.append(f"===== CODEX CLI ATTEMPT {attempt + 1} =====\n{raw}")
+                last_response = response
                 if response.strip():
                     combined = "\n\n".join(all_raw)
-                    _persist_codex_artifacts(work_dir, combined, response)
+                    _persist_codex_artifacts(original_work_dir, combined, response)
                     return response, combined
-            except (ImportError, ModuleNotFoundError) as exc:
-                raw = _raw_exception("codex_sdk", exc)
-                all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
-                if mode == "sdk":
-                    _persist_codex_artifacts(work_dir, "\n\n".join(all_raw), "")
-                    raise
-            except Exception as exc:  # noqa: BLE001
-                raw = _raw_exception("codex_sdk", exc)
-                all_raw.append(f"===== CODEX SDK ATTEMPT {attempt + 1} =====\n{raw}")
-                if mode == "sdk" and attempt >= retries:
-                    _persist_codex_artifacts(work_dir, "\n\n".join(all_raw), "")
-                    raise
-        if mode != "sdk":
-            response, raw = _run_codex_cli_exec(
-                work_dir=work_dir,
-                prompt=attempt_prompt,
-                model=model,
-                timeout=timeout,
-                images=images,
-                data_dirs=data_dirs,
-                sandbox=sandbox,
-                full_auto=full_auto,
-            )
-            all_raw.append(f"===== CODEX CLI ATTEMPT {attempt + 1} =====\n{raw}")
-            last_response = response
-            if response.strip():
-                combined = "\n\n".join(all_raw)
-                _persist_codex_artifacts(work_dir, combined, response)
-                return response, combined
 
-    combined = "\n\n".join(all_raw)
-    _persist_codex_artifacts(work_dir, combined, last_response)
-    return last_response, combined
+        combined = "\n\n".join(all_raw)
+        _persist_codex_artifacts(original_work_dir, combined, last_response)
+        return last_response, combined
+    finally:
+        if disposable_work_dir:
+            _sync_disposable_workdir_back(disposable_work_dir, original_work_dir)
+            if config.get("keep_workdir"):
+                _write_disposable_workdir_marker(original_work_dir, disposable_work_dir)
+            else:
+                shutil.rmtree(disposable_work_dir, ignore_errors=True)
 
 
 def run_target_exec(

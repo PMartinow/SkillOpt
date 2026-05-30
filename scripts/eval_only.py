@@ -174,6 +174,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--codex_exec_network_access", type=_BOOL)
     p.add_argument("--codex_exec_web_search", type=_BOOL)
     p.add_argument("--codex_exec_approval_policy", type=str)
+    p.add_argument("--codex_exec_disposable_workdir", type=_BOOL)
+    p.add_argument("--codex_exec_keep_workdir", type=_BOOL)
+    p.add_argument("--codex_exec_workdir_root", type=str)
     p.add_argument("--claude_code_exec_path", type=str)
     p.add_argument("--claude_code_exec_profile", type=str)
     p.add_argument("--claude_code_exec_use_sdk", type=str)
@@ -249,6 +252,9 @@ def main() -> None:
                 "codex_exec_network_access": "model.codex_exec_network_access",
                 "codex_exec_web_search": "model.codex_exec_web_search",
                 "codex_exec_approval_policy": "model.codex_exec_approval_policy",
+                "codex_exec_disposable_workdir": "model.codex_exec_disposable_workdir",
+                "codex_exec_keep_workdir": "model.codex_exec_keep_workdir",
+                "codex_exec_workdir_root": "model.codex_exec_workdir_root",
                 "claude_code_exec_path": "model.claude_code_exec_path",
                 "claude_code_exec_profile": "model.claude_code_exec_profile",
                 "claude_code_exec_use_sdk": "model.claude_code_exec_use_sdk",
@@ -393,6 +399,9 @@ def main() -> None:
         network_access=cfg.get("codex_exec_network_access", False),
         web_search=cfg.get("codex_exec_web_search", False),
         approval_policy=cfg.get("codex_exec_approval_policy", "never"),
+        disposable_workdir=cfg.get("codex_exec_disposable_workdir", True),
+        keep_workdir=cfg.get("codex_exec_keep_workdir", False),
+        workdir_root=cfg.get("codex_exec_workdir_root", "/tmp"),
     )
     configure_claude_code_exec(
         path=cfg.get("claude_code_exec_path", "claude"),
