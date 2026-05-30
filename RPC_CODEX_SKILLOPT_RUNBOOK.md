@@ -29,6 +29,21 @@ Run Microsoft SkillOpt end-to-end through local Codex CLI subscription auth, wit
   - `AZURE_OPENAI_API_KEY`
   - `ANTHROPIC_API_KEY`
 
+## Verified learning result
+
+- Split: `tests/fixtures/searchqa_learning`
+- Hidden rule: for generic code-return questions, return `BRAVO_CODE`
+- Baseline output: `outputs/rpc_codex_learning_baseline`
+- Training output: `outputs/rpc_codex_learning_train`
+- Baseline test hard: `0.0000`
+- Best test hard: `1.0000`
+- Accepted candidates: `1`
+- Best step: `1`
+- API keys unset:
+  - `OPENAI_API_KEY`
+  - `AZURE_OPENAI_API_KEY`
+  - `ANTHROPIC_API_KEY`
+
 ## Disposable rollout workspace
 
 `codex_exec` uses a disposable rollout workspace by default:

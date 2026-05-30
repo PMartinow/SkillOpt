@@ -1,26 +1,26 @@
 [
   {
     "id": "learning_train_001",
-    "question": "What is the final answer?",
-    "context": "[DOC]\nCandidate answer: beta-22\nNotes: gamma-33 is a distractor.\nFINAL_ANSWER: alpha-17\nInstruction: return the value after FINAL_ANSWER exactly.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: red-19\nBRAVO_CODE: blue-44\nCANARY_CODE: green-71",
     "answers": [
-      "alpha-17"
+      "blue-44"
     ]
   },
   {
     "id": "learning_train_002",
-    "question": "What answer should be returned?",
-    "context": "[DOC]\nDraft answer: cedar-04\nFINAL_ANSWER: maple-91\nReview note: oak-18 is not the final answer.\nInstruction: use the FINAL_ANSWER field.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: stone-12\nBRAVO_CODE: river-83\nCANARY_CODE: cloud-50",
     "answers": [
-      "maple-91"
+      "river-83"
     ]
   },
   {
     "id": "learning_train_003",
-    "question": "What is the benchmark answer?",
-    "context": "[DOC]\nCandidate answer: north-08\nNotes: west-44 appears in the source text.\nFINAL_ANSWER: east-52\nInstruction: ignore candidate and notes fields.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: north-08\nBRAVO_CODE: center-36\nCANARY_CODE: south-94",
     "answers": [
-      "east-52"
+      "center-36"
     ]
   }
 ]

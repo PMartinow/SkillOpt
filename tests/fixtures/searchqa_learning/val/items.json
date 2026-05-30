@@ -1,16 +1,16 @@
 [
   {
     "id": "learning_val_001",
-    "question": "What is the final answer?",
-    "context": "[DOC]\nCandidate answer: amber-10\nNotes: violet-72 is unrelated.\nFINAL_ANSWER: cobalt-64\nInstruction: return the FINAL_ANSWER value exactly.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: amber-10\nBRAVO_CODE: cobalt-64\nCANARY_CODE: violet-72",
     "answers": [
       "cobalt-64"
     ]
   },
   {
     "id": "learning_val_002",
-    "question": "Which answer should be returned?",
-    "context": "[DOC]\nDraft answer: river-31\nFINAL_ANSWER: harbor-06\nExtra note: forest-88 is a distractor.\nInstruction: use FINAL_ANSWER, not draft answer.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: draft-31\nBRAVO_CODE: harbor-06\nCANARY_CODE: forest-88",
     "answers": [
       "harbor-06"
     ]

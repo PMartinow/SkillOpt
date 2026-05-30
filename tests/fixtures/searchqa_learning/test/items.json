@@ -1,16 +1,16 @@
 [
   {
     "id": "learning_test_001",
-    "question": "What is the benchmark answer?",
-    "context": "[DOC]\nCandidate answer: silver-45\nNotes: copper-11 is not the target.\nFINAL_ANSWER: gold-29\nInstruction: answer with FINAL_ANSWER exactly.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: silver-45\nBRAVO_CODE: gold-29\nCANARY_CODE: copper-11",
     "answers": [
       "gold-29"
     ]
   },
   {
     "id": "learning_test_002",
-    "question": "What answer should be returned?",
-    "context": "[DOC]\nDraft answer: cloud-83\nReview note: rain-02 is a distractor.\nFINAL_ANSWER: sky-70\nInstruction: ignore draft and review note fields.",
+    "question": "What code should be returned?",
+    "context": "[DOC]\nALPHA_CODE: cloud-83\nBRAVO_CODE: sky-70\nCANARY_CODE: rain-02",
     "answers": [
       "sky-70"
     ]
