@@ -2,7 +2,7 @@
 
 ## Repo
 
-- Path: `/home/ops/dev/skillopt`
+- Path: local SkillOpt checkout
 - Branch: `rpc-codex-subscription-skillopt`
 - Adapter commit: `8922e7d Add Codex CLI chat optimizer backend`
 - Disposable workspace commit: `dc04e2b Add disposable Codex rollout workspace`
@@ -89,7 +89,7 @@ will contain `codex_disposable_workdir.txt` with the retained temp path.
 ## Smoke command
 
 ```bash
-cd /home/ops/dev/skillopt
+cd /path/to/skillopt
 source .venv/bin/activate
 
 unset OPENAI_API_KEY

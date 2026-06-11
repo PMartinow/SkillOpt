@@ -69,10 +69,10 @@ AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
 AZURE_OPENAI_API_KEY=your-key
 
 # Or use OpenAI directly
-OPENAI_API_KEY=sk-...
+OPENAI_API_KEY=<your-openai-api-key>
 
 # Or Anthropic Claude
-ANTHROPIC_API_KEY=sk-ant-...
+ANTHROPIC_API_KEY=<your-anthropic-api-key>
 ```
 
 !!! tip
